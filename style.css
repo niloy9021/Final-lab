@@ -53,3 +53,5 @@ button {
 button:hover {
     opacity: 0.9;
 }
+
+.toggle-btn { background: #4caf50; color: white; }

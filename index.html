@@ -11,8 +11,7 @@
     <script> 
         const container = document.getElementById('todo-container');
 
-// 1. Fetch & Display
-fetch('https://jsonplaceholder.typicode.com/todos?_limit=10') 
+fetch('https://jsonplaceholder.typicode.com/todos?_limit=10')
     .then(response => response.json())
     .then(todos => {
         todos.forEach(todo => renderCard(todo));
@@ -21,7 +20,7 @@ fetch('https://jsonplaceholder.typicode.com/todos?_limit=10')
 function renderCard(todo) {
     const card = document.createElement('div');
     card.className = 'card';
-    card.id = `todo-${todo.id}`; // Crucial for deletion
+    card.id = `todo-${todo.id}`;
 
     const statusText = todo.completed ? "Status: Completed" : "Status: Pending";
 
@@ -29,18 +28,37 @@ function renderCard(todo) {
         <span class="title">${todo.title}</span>
         <span class="status">${statusText}</span><br>
         <button class="delete-btn" onclick="deleteTodo(${todo.id})">Delete</button>
+        <button class="toggle-btn" onclick="toggleStatus(${todo.id}, ${todo.completed})">Toggle Status</button>
     `;
     container.appendChild(card);
 }
 
-// 2. Remove Record (Delete)
 function deleteTodo(id) {
+    fetch(`https://jsonplaceholder.typicode.com/todos/${id}`, { method: 'DELETE' })
+        .then(response => {
+            if (response.ok) document.getElementById(`todo-${id}`).remove();
+        });
+}
+
+// 3. Update Record (Toggle)
+function toggleStatus(id, currentStatus) {
+    const newStatus = !currentStatus;
+   
+    // Using PATCH because we only update a specific field (completed status)
     fetch(`https://jsonplaceholder.typicode.com/todos/${id}`, {
-        method: 'DELETE'
+        method: 'PATCH',
+        headers: { 'Content-type': 'application/json; charset=UTF-8' },
+        body: JSON.stringify({ completed: newStatus })
     }).then(response => {
         if (response.ok) {
-            // Remove from DOM immediately without refresh
-            document.getElementById(`todo-${id}`).remove();
+            const card = document.getElementById(`todo-${id}`);
+            const statusSpan = card.querySelector('.status');
+            const toggleBtn = card.querySelector('.toggle-btn');
+           
+            // Update UI
+            statusSpan.innerText = newStatus ? "Status: Completed" : "Status: Pending";
+            // Update the button's onClick function so it works if clicked again
+            toggleBtn.setAttribute('onclick', `toggleStatus(${id}, ${newStatus})`);
         }
     });
 }
